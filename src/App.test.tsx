@@ -42,6 +42,7 @@ test('shows a message when the camera cannot start', async () => {
   render(<App />)
 
   expect(await screen.findByRole('alert')).toHaveTextContent('The camera could not start.')
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
 })
 
 test('stops the camera when the app closes', async () => {

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-
-type Status = 'waiting' | 'live' | 'error'
+import { describeCameraError } from './cameraError.ts'
 
 function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [status, setStatus] = useState<Status>('waiting')
+  const [isLive, setIsLive] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
     let stream: MediaStream | undefined
@@ -22,8 +22,8 @@ function App() {
         }
         stream = newStream
         videoRef.current!.srcObject = newStream
-      } catch {
-        if (!closed) setStatus('error')
+      } catch (error) {
+        if (!closed) setErrorMessage(describeCameraError(error))
       }
     }
 
@@ -39,18 +39,24 @@ function App() {
     <main>
       <video
         ref={videoRef}
-        className={status === 'live' ? 'camera live' : 'camera'}
+        className={isLive ? 'camera live' : 'camera'}
         aria-label="Live camera"
         autoPlay
         muted
         playsInline
-        onPlaying={() => setStatus('live')}
+        onPlaying={() => setIsLive(true)}
       />
-      {status !== 'live' && (
+      {!isLive && (
         <div className="message">
           <h1>Paper Owl</h1>
-          {status === 'waiting' && <p>Allow the camera to start reading.</p>}
-          {status === 'error' && <p role="alert">The camera could not start.</p>}
+          {errorMessage ? (
+            <>
+              <p role="alert">{errorMessage}</p>
+              <button onClick={() => window.location.reload()}>Try again</button>
+            </>
+          ) : (
+            <p>Allow the camera to start reading.</p>
+          )}
         </div>
       )}
     </main>
