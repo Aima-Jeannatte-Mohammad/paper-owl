@@ -8,13 +8,16 @@ it in a notebook for that book.
 
 ## Status
 
-Early development. **Only the project foundation exists today**: a landing page,
-tests, linting and continuous integration. The camera reader is not built yet.
+Early development. **Today the app only shows the live rear camera, full screen.**
+It cannot read text yet. The video stays on the device: nothing is recorded or sent.
+
+[Open the live demo](https://aima-jeannatte-mohammad.github.io/paper-owl/) on a phone
+and allow the camera.
 
 ## Roadmap
 
 - [x] Project foundation
-- [ ] Live camera, published on GitHub Pages
+- [x] Live camera, published on GitHub Pages
 - [ ] Reading the pointed word on the phone, with measured time and accuracy
 - [ ] Gestures and transparent popup
 - [ ] One notebook per book, with a copy to Google Keep

@@ -6,8 +6,10 @@ recruiters and an app its author wants to use every day.
 ## Product
 
 The reader hovers over a book page with the live camera, without taking a photo,
-and points at a word:
+and points at a word.
 
+- on opening: the app asks for the camera at once, with no start button. The dark
+  screen then brightens into the live image, which fills the whole background
 - swipe right: translation, based on the meaning of the sentence
 - swipe left: definition
 - long press: explanation of a concept or a reference
