@@ -48,6 +48,8 @@ with its title and page number. A button sends a copy to Google Keep.
 6. Sentence-aware translation through a small Python API (DeepL is the likely choice)
 7. Definitions and explanations from reliable sources
 
-## Open question
+## Decisions
 
-- Does the reader point at the word on the screen or on the paper? Decide before step 3.
+- The reader points at the word on the paper, not on the screen. The app must therefore
+  find the fingertip in the camera image, and swipes and long presses are finger
+  movements seen by the camera, not touch events.
