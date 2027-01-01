@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { describeCameraError } from './cameraError.ts'
+import PointerOverlay from './PointerOverlay.tsx'
+import { useWordPointer } from './useWordPointer.ts'
 
 function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isLive, setIsLive] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const pointer = useWordPointer(videoRef, isLive)
 
   useEffect(() => {
     let stream: MediaStream | undefined
@@ -51,6 +54,7 @@ function App() {
         playsInline
         onPlaying={() => setIsLive(true)}
       />
+      {isLive && <PointerOverlay {...pointer} />}
       {!isLive && (
         <div className="message">
           <h1>Paper Owl</h1>

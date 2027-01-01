@@ -3,6 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 
+// Hand tracking and text recognition need a real browser.
+vi.mock('./fingerTracker.ts', () => ({ createFingerTracker: () => new Promise(() => {}) }))
+vi.mock('./wordReader.ts', () => ({ createWordReader: () => new Promise(() => {}) }))
+
 const getUserMedia = vi.fn()
 const stopTrack = vi.fn()
 const fakeStream = { getTracks: () => [{ stop: stopTrack }] }
@@ -40,6 +44,7 @@ test('reveals the camera and hides the message once the video plays', async () =
   fireEvent.playing(video)
 
   expect(video).toHaveClass('live')
+  expect(screen.getByText(/preparing the reader/i)).toBeInTheDocument()
   expect(screen.queryByText(/allow the camera/i)).not.toBeInTheDocument()
 })
 
