@@ -9,12 +9,22 @@ vi.mock('./wordReader.ts', () => ({ createWordReader: () => new Promise(() => {}
 
 const getUserMedia = vi.fn()
 const stopTrack = vi.fn()
-const fakeStream = { getTracks: () => [{ stop: stopTrack }] }
+const enumerateDevices = vi.fn()
+const fakeStream = {
+  getTracks: () => [{ stop: stopTrack }],
+  getVideoTracks: () => [{ getSettings: () => ({ deviceId: 'front' }) }],
+}
 
 beforeEach(() => {
   vi.resetAllMocks()
+  localStorage.clear()
   getUserMedia.mockResolvedValue(fakeStream)
-  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
+  enumerateDevices.mockResolvedValue([
+    { kind: 'videoinput', deviceId: 'front' },
+    { kind: 'audioinput', deviceId: 'microphone' },
+    { kind: 'videoinput', deviceId: 'rear' },
+  ])
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia, enumerateDevices } })
 })
 
 afterEach(() => {
@@ -27,7 +37,7 @@ test('asks for the rear camera in Full HD as soon as the app opens', () => {
 
   expect(getUserMedia).toHaveBeenCalledWith({
     video: {
-      facingMode: 'environment',
+      facingMode: { exact: 'environment' },
       width: { ideal: 1920 },
       height: { ideal: 1080 },
     },
@@ -72,4 +82,41 @@ test('stops the camera if permission arrives after the app closes', async () => 
   unmount()
 
   await waitFor(() => expect(stopTrack).toHaveBeenCalledOnce())
+})
+
+test('switches to the other camera and remembers it', async () => {
+  const { unmount } = render(<App />)
+  fireEvent.playing(screen.getByLabelText('Live camera'))
+  const rearCamera = { video: expect.objectContaining({ deviceId: { exact: 'rear' } }) }
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Switch camera' }))
+
+  expect(stopTrack).toHaveBeenCalledOnce()
+  expect(getUserMedia).toHaveBeenLastCalledWith(rearCamera)
+  await waitFor(() => expect(localStorage.getItem('paper-owl.camera')).toBe('rear'))
+
+  unmount()
+  getUserMedia.mockClear()
+  render(<App />)
+  expect(getUserMedia).toHaveBeenCalledWith(rearCamera)
+})
+
+test('hides the switch button when there is only one camera', async () => {
+  enumerateDevices.mockResolvedValue([{ kind: 'videoinput', deviceId: 'front' }])
+  render(<App />)
+  fireEvent.playing(screen.getByLabelText('Live camera'))
+
+  await waitFor(() => expect(enumerateDevices).toHaveBeenCalled())
+  expect(screen.queryByRole('button', { name: 'Switch camera' })).not.toBeInTheDocument()
+})
+
+test('uses any camera when the device has no rear camera', async () => {
+  const noMatch = new Error()
+  noMatch.name = 'OverconstrainedError'
+  getUserMedia.mockRejectedValueOnce(noMatch)
+  render(<App />)
+
+  const video = screen.getByLabelText<HTMLVideoElement>('Live camera')
+  await waitFor(() => expect(video.srcObject).toBe(fakeStream))
+  expect(getUserMedia).toHaveBeenCalledTimes(2)
 })

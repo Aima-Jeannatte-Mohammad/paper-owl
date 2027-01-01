@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { getSavedCamera, listCameras, nextCamera, openCamera, stopCamera } from './camera.ts'
 import { describeCameraError } from './cameraError.ts'
 import PointerOverlay from './PointerOverlay.tsx'
 import { useWordPointer } from './useWordPointer.ts'
@@ -7,6 +8,8 @@ function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isLive, setIsLive] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [cameraId, setCameraId] = useState(getSavedCamera)
+  const [cameras, setCameras] = useState<string[]>([])
   const pointer = useWordPointer(videoRef, isLive)
 
   useEffect(() => {
@@ -15,14 +18,7 @@ function App() {
 
     async function startCamera() {
       try {
-        const newStream = await navigator.mediaDevices.getUserMedia({
-          // Browsers often default to 640x480, too blurry to read a book page.
-          video: {
-            facingMode: 'environment',
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-          },
-        })
+        const newStream = await openCamera(cameraId)
         // The page may have closed while the permission prompt was open.
         if (closed) {
           stopCamera(newStream)
@@ -30,8 +26,12 @@ function App() {
         }
         stream = newStream
         videoRef.current!.srcObject = newStream
+        const found = await listCameras()
+        if (!closed) setCameras(found)
       } catch (error) {
-        if (!closed) setErrorMessage(describeCameraError(error))
+        if (closed) return
+        setIsLive(false)
+        setErrorMessage(describeCameraError(error))
       }
     }
 
@@ -41,7 +41,12 @@ function App() {
       closed = true
       if (stream) stopCamera(stream)
     }
-  }, [])
+  }, [cameraId])
+
+  function switchCamera() {
+    const stream = videoRef.current!.srcObject as MediaStream
+    setCameraId(nextCamera(cameras, stream))
+  }
 
   return (
     <main>
@@ -55,6 +60,11 @@ function App() {
         onPlaying={() => setIsLive(true)}
       />
       {isLive && <PointerOverlay {...pointer} />}
+      {isLive && cameras.length > 1 && (
+        <button className="switch-camera" onClick={switchCamera}>
+          Switch camera
+        </button>
+      )}
       {!isLive && (
         <div className="message">
           <h1>Paper Owl</h1>
@@ -70,10 +80,6 @@ function App() {
       )}
     </main>
   )
-}
-
-function stopCamera(stream: MediaStream) {
-  stream.getTracks().forEach((track) => track.stop())
 }
 
 export default App

@@ -45,7 +45,9 @@ export function useWordPointer(
 
       function track() {
         if (closed) return
-        const finger = tracker.find(video)
+        // There is no image for a moment while the camera switches.
+        const hasImage = video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0
+        const finger = hasImage ? tracker.find(video) : null
         lastFinger = finger ?? lastFinger
         const isHeld = detector.update(finger, performance.now(), video.videoWidth * MAX_MOVE)
 
