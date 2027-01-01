@@ -10,6 +10,9 @@ and points at a word.
 
 - on opening: the app asks for the camera at once, with no start button. The dark
   screen then brightens into the live image, which fills the whole background
+- finger held still for one second just below a word: the word is highlighted and the
+  options (define, translate) appear. A possible cultural reference, which needs a web
+  search, gets a different highlight and a badge
 - swipe right: translation, based on the meaning of the sentence
 - swipe left: definition
 - long press: explanation of a concept or a reference
@@ -53,3 +56,7 @@ with its title and page number. A button sends a copy to Google Keep.
 - The reader points at the word on the paper, not on the screen. The app must therefore
   find the fingertip in the camera image, and swipes and long presses are finger
   movements seen by the camera, not touch events.
+- MediaPipe finds the finger, Tesseract.js reads a strip of the page above it. Their
+  models are downloaded from public CDNs; the camera image never leaves the phone.
+- References are only guessed for now, from a capital letter inside a sentence. Step 7
+  must replace this guess with a reliable source.
