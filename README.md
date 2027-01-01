@@ -8,8 +8,15 @@ it in a notebook for that book.
 
 ## Status
 
-Early development. **Today the app only shows the live rear camera, full screen.**
-It cannot read text yet. The video stays on the device: nothing is recorded or sent.
+Early development. **Today the app finds the word you point at, and nothing more.**
+Hold a finger just below a printed word for one second: the word is highlighted and the
+"define" and "translate" options appear. They are a preview and do nothing yet.
+
+A capitalized word inside a sentence is marked as a possible cultural reference. This is
+a simple guess: no search is made.
+
+The video stays on the device: nothing is recorded or sent. The first visit downloads
+about 30 MB of recognition models.
 
 [Open the live demo](https://aima-jeannatte-mohammad.github.io/paper-owl/) on a phone
 and allow the camera.
@@ -45,7 +52,7 @@ npm run build
 
 ## Built with
 
-React, TypeScript, Vite, Vitest and Oxlint.
+React, TypeScript, Vite, MediaPipe, Tesseract.js, Vitest and Oxlint.
 
 ## License
 

@@ -39,3 +39,64 @@ button {
   padding: 0.75rem 1.5rem;
   font: inherit;
 }
+
+.finger {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #000;
+}
+
+.highlight {
+  position: fixed;
+  box-sizing: content-box;
+  margin: -4px;
+  padding: 4px;
+  border-bottom: 3px solid #ffc400;
+  border-radius: 4px;
+  background: rgb(255 214 0 / 40%);
+}
+
+.highlight.reference {
+  border: 3px dashed #7c3aed;
+  margin: -7px;
+  background: rgb(167 139 250 / 35%);
+}
+
+.panel {
+  position: fixed;
+  inset: auto 1rem 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: rgb(17 17 17 / 75%);
+  text-align: center;
+}
+
+.panel h2,
+.panel p {
+  margin: 0;
+}
+
+.badge {
+  color: #c4b5fd;
+}
+
+.options {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  font-weight: 600;
+}
+
+.switch-camera {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  border: 0;
+  border-radius: 2rem;
+  background: rgb(17 17 17 / 75%);
+  color: #fff;
+}
