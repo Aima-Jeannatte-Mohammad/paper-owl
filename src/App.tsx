@@ -13,7 +13,12 @@ function App() {
     async function startCamera() {
       try {
         const newStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' },
+          // Browsers often default to 640x480, too blurry to read a book page.
+          video: {
+            facingMode: 'environment',
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
         })
         // The page may have closed while the permission prompt was open.
         if (closed) {

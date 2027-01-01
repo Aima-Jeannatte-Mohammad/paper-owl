@@ -18,10 +18,16 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('asks for the rear camera as soon as the app opens', () => {
+test('asks for the rear camera in Full HD as soon as the app opens', () => {
   render(<App />)
 
-  expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: 'environment' } })
+  expect(getUserMedia).toHaveBeenCalledWith({
+    video: {
+      facingMode: 'environment',
+      width: { ideal: 1920 },
+      height: { ideal: 1080 },
+    },
+  })
   expect(screen.getByText(/allow the camera/i)).toBeInTheDocument()
 })
 
